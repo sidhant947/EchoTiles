@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'dart:ui';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import '../l10n/app_localizations.dart';
 import '../models/app_theme.dart';
@@ -47,6 +47,8 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
   int _failedLane = -1;
   int _totalNotes = 160;
   bool _lastWasDouble = false;
+  bool _allowMistakes = false;
+  bool _fastSpeed = false;
 
   double _baseScrollSpeed = 0.50;
   double _songProgress = 0.0;
@@ -62,6 +64,8 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
+    _allowMistakes = StorageService.getAllowMistakes();
+    _fastSpeed = StorageService.getFastSpeed();
     _totalNotes = widget.song.notesCount;
     _initLevel();
     _ticker = createTicker(_onTick);
@@ -267,7 +271,8 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
     if (dt <= 0) return;
     if (dt > 0.05) dt = 0.05;
 
-    final currentSpeed = _baseScrollSpeed * (1.0 + pow(_songProgress, 2.5) * 1.50);
+    final startMultiplier = _fastSpeed ? 1.5 : 1.0;
+    final currentSpeed = _baseScrollSpeed * (startMultiplier + pow(_songProgress, 2.5) * 1.50);
 
     setState(() {
       for (final tile in _tiles) {
@@ -318,12 +323,12 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
       for (final tile in _tiles) {
         if (!tile.isHit && !tile.isHolding && !tile.isMissed && tile.y > 1.02) {
           tile.isMissed = true;
-          _triggerGameOver(tile.lane);
-          return;
+          _triggerMistake(tile.lane);
+          if (!_allowMistakes) return;
         }
       }
 
-      _tiles.removeWhere((t) => (t.isHit && !t.isHolding && t.y > 1.30));
+      _tiles.removeWhere((t) => ((t.isHit || t.isMissed) && !t.isHolding && t.y > 1.30));
 
       final now = DateTime.now().millisecondsSinceEpoch;
       _feedbacks.removeWhere((f) => now - f.timestamp > 700);
@@ -333,7 +338,7 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
       }
 
       final isComplete = hasAudio ? _songAudioFinished : _nextTileIndex >= _totalNotes;
-      if (isComplete && _tiles.every((t) => t.isHit)) {
+      if (isComplete && _tiles.every((t) => t.isHit || t.isMissed)) {
         _triggerVictory();
       }
     });
@@ -373,6 +378,25 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
     _lastElapsed = Duration.zero;
     _ticker.start();
     AudioService.instance.resumeSong();
+  }
+
+  void _triggerMistake(int lane, [Offset? mistapOffset]) {
+    if (!_allowMistakes) {
+      _triggerGameOver(lane, mistapOffset);
+      return;
+    }
+    _combo = 0;
+    Haptics.heavy();
+    if (mistapOffset != null) {
+      _feedbacks.add(
+        HitFeedback(
+          quality: HitQuality.miss,
+          x: mistapOffset.dx,
+          y: mistapOffset.dy,
+          timestamp: DateTime.now().millisecondsSinceEpoch,
+        ),
+      );
+    }
   }
 
   void _triggerGameOver(int lane, [Offset? mistapOffset]) {
@@ -446,21 +470,23 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
     }
 
     if (hitTile == null) {
-      _triggerGameOver(tapLane, Offset(tapX, tapY));
+      _triggerMistake(tapLane, Offset(tapX, tapY));
+      if (_allowMistakes) setState(() {});
       return;
     }
 
     final hasLowerMissed = unhitTiles.any(
       (t) => t.id < hitTile!.id && (t.y - (_tileHeightFactor * t.length)) > 1.0,
     );
-    if (hasLowerMissed) {
+    if (!_allowMistakes && hasLowerMissed) {
       _triggerGameOver(tapLane, Offset(tapX, tapY));
       return;
     }
 
     if (_status == GameStatus.ready) {
       if (hitTile.id != 0) {
-        _triggerGameOver(tapLane, Offset(tapX, tapY));
+        _triggerMistake(tapLane, Offset(tapX, tapY));
+        if (_allowMistakes) setState(() {});
         return;
       }
       _startGame();

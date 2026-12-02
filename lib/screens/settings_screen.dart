@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../models/app_theme.dart';
 import '../services/haptics.dart';
@@ -22,6 +22,8 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   late bool _hapticEnabled;
+  late bool _allowMistakes;
+  late bool _fastSpeed;
   late AppThemeData _theme;
   late String? _localeCode;
 
@@ -29,6 +31,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void initState() {
     super.initState();
     _hapticEnabled = StorageService.getHapticEnabled();
+    _allowMistakes = StorageService.getAllowMistakes();
+    _fastSpeed = StorageService.getFastSpeed();
     _theme = widget.appTheme;
     _localeCode = StorageService.getLocaleCode();
   }
@@ -116,6 +120,80 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   setState(() => _hapticEnabled = val);
                   StorageService.setHapticEnabled(val);
                 },
+              ),
+            ),
+            const SizedBox(height: 28),
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: 8),
+              child: Text(
+                l10n.gameplaySection,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.5,
+                  color: theme.textMuted,
+                ),
+              ),
+            ),
+            Material(
+              color: theme.cardBg,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: BorderSide(color: theme.border, width: 1.8),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: SwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+                title: Text(
+                  l10n.allowMistakes,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                    color: theme.textPrimary,
+                  ),
+                ),
+                value: _allowMistakes,
+                activeThumbColor: theme.switchActiveColor,
+                onChanged: (val) {
+                  setState(() => _allowMistakes = val);
+                  StorageService.setAllowMistakes(val);
+                },
+              ),
+            ),
+            const SizedBox(height: 28),
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: 8),
+              child: Text(
+                l10n.speedSection,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.5,
+                  color: theme.textMuted,
+                ),
+              ),
+            ),
+            Material(
+              color: theme.cardBg,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: BorderSide(color: theme.border, width: 1.8),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  _buildSpeedTile(
+                    theme: theme,
+                    title: l10n.speedNormal,
+                    fastSpeed: false,
+                  ),
+                  Divider(height: 1, indent: 20, endIndent: 20, color: theme.border.withValues(alpha: 0.3)),
+                  _buildSpeedTile(
+                    theme: theme,
+                    title: l10n.speedFast,
+                    fastSpeed: true,
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 28),
@@ -239,6 +317,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildSpeedTile({
+    required AppThemeData theme,
+    required String title,
+    required bool fastSpeed,
+  }) {
+    final isSelected = _fastSpeed == fastSpeed;
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+      title: Text(
+        title,
+        style: TextStyle(
+          fontWeight: FontWeight.w800,
+          fontSize: 16,
+          color: theme.textPrimary,
+        ),
+      ),
+      trailing: isSelected
+          ? Icon(Icons.check_circle_rounded, color: theme.switchActiveColor, size: 24)
+          : null,
+      onTap: () {
+        Haptics.select();
+        setState(() {
+          _fastSpeed = fastSpeed;
+        });
+        StorageService.setFastSpeed(fastSpeed);
+      },
     );
   }
 

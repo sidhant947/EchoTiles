@@ -194,6 +194,36 @@ abstract class AppLocalizations {
   /// **'Haptic Feedback'**
   String get hapticFeedback;
 
+  /// No description provided for @gameplaySection.
+  ///
+  /// In en, this message translates to:
+  /// **'GAMEPLAY'**
+  String get gameplaySection;
+
+  /// No description provided for @allowMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Mistakes'**
+  String get allowMistakes;
+
+  /// No description provided for @speedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting SPEED'**
+  String get speedSection;
+
+  /// No description provided for @speedNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get speedNormal;
+
+  /// No description provided for @speedFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast'**
+  String get speedFast;
+
   /// No description provided for @themeSection.
   ///
   /// In en, this message translates to:

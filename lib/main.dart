@@ -1,5 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalMaterialLocalizations;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+
 import 'l10n/app_localizations.dart';
 import 'models/app_theme.dart';
 import 'screens/home_screen.dart';
@@ -58,7 +61,12 @@ class _EchoTilesAppState extends State<EchoTilesApp> {
       title: 'Echo Tiles',
       debugShowCheckedModeBanner: false,
       theme: _theme.toMaterialTheme(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       locale: _localeOverride,
       home: HomeScreen(

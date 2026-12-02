@@ -5,6 +5,8 @@ import '../models/game_models.dart';
 class StorageService {
   static const String keyTheme = 'theme_id';
   static const String keyHaptic = 'haptic_enabled';
+  static const String keyAllowMistakes = 'allow_mistakes';
+  static const String keyFastSpeed = 'fast_speed';
   static const String keySound = 'sound_enabled';
   static const String keyBestCombo = 'best_combo';
   static const String keyCustomSongs = 'custom_songs';
@@ -42,6 +44,22 @@ class StorageService {
 
   static Future<void> setHapticEnabled(bool value) async {
     await _prefs.setBool(keyHaptic, value);
+  }
+
+  static bool getAllowMistakes() {
+    return _prefs.getBool(keyAllowMistakes) ?? false;
+  }
+
+  static Future<void> setAllowMistakes(bool value) async {
+    await _prefs.setBool(keyAllowMistakes, value);
+  }
+
+  static bool getFastSpeed() {
+    return _prefs.getBool(keyFastSpeed) ?? false;
+  }
+
+  static Future<void> setFastSpeed(bool value) async {
+    await _prefs.setBool(keyFastSpeed, value);
   }
 
   static bool getSoundEnabled() {

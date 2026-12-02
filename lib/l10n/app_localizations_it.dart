@@ -61,6 +61,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get hapticFeedback => 'Feedback tattile';
 
   @override
+  String get gameplaySection => 'GAMEPLAY';
+
+  @override
+  String get allowMistakes => 'Consenti errori';
+
+  @override
+  String get speedSection => 'VELOCITÀ';
+
+  @override
+  String get speedNormal => 'Normale';
+
+  @override
+  String get speedFast => 'Veloce';
+
+  @override
   String get themeSection => 'TEMA';
 
   @override
